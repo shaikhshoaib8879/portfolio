@@ -7,6 +7,8 @@ import {
   HiSearch,
   HiAcademicCap,
   HiStar,
+  HiBriefcase,
+  HiHeart,
 } from 'react-icons/hi'
 import { SectionHeading } from './About'
 
@@ -14,15 +16,19 @@ const iconMap = {
   speed: HiLightningBolt,
   cloud: HiCloud,
   search: HiSearch,
+  business: HiBriefcase,
   education: HiAcademicCap,
   trophy: HiStar,
+  community: HiHeart,
 }
 
 const iconGradients = {
   speed: 'from-amber-500 to-orange-500',
   cloud: 'from-blue-500 to-cyan-500',
   search: 'from-emerald-500 to-teal-500',
+  business: 'from-indigo-500 to-violet-500',
   education: 'from-purple-500 to-pink-500',
+  community: 'from-rose-500 to-pink-500',
   trophy: 'from-yellow-500 to-amber-500',
 }
 
@@ -102,7 +108,7 @@ export default function Achievements() {
                 initial={{ opacity: 0, x: -30 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.4, delay: idx * 0.1 }}
-                viewport={{ once: true, margin: '-50px' }}
+                viewport={{ once: true, margin: '50px' }}
                 className="group glass rounded-xl p-5 flex items-start gap-4 hover:shadow-lg hover:shadow-accent/5 transition-all duration-500 hover:-translate-x-1"
               >
                 <div className={`p-3 rounded-xl bg-gradient-to-br ${gradient} bg-opacity-10 shrink-0`}>

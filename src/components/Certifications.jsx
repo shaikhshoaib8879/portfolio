@@ -16,7 +16,7 @@ export default function Certifications() {
           <h3 className="text-xs font-bold text-slate-600 uppercase tracking-[0.2em] mb-6">
             Education
           </h3>
-          <div className="grid sm:grid-cols-2 gap-5">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {education.map((edu, idx) => (
               <motion.div
                 key={idx}
@@ -37,6 +37,11 @@ export default function Certifications() {
                     <span className="inline-block mt-2 text-xs font-mono text-purple-light bg-purple/10 px-2.5 py-1 rounded-md border border-purple/20">
                       {edu.period}
                     </span>
+                    {edu.grade && (
+                      <span className="inline-block mt-2 ml-2 text-xs font-mono text-accent bg-accent/10 px-2.5 py-1 rounded-md border border-accent/20">
+                        {edu.grade}
+                      </span>
+                    )}
                   </div>
                 </div>
               </motion.div>
@@ -49,7 +54,7 @@ export default function Certifications() {
           <h3 className="text-xs font-bold text-slate-600 uppercase tracking-[0.2em] mb-6">
             Certifications
           </h3>
-          <div className="grid sm:grid-cols-3 gap-5">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {certifications.map((cert, idx) => (
               <motion.div
                 key={idx}

@@ -3,8 +3,9 @@ export const personalInfo = {
   role: "Backend-focused Software Engineer",
   email: "shaikhshoaib8879@email.com",
   phone: "+91-8879918846",
-  linkedin: "https://linkedin.com/in/your-linkedin",
-  github: "https://github.com/your-github",
+  linkedin: "https://www.linkedin.com/in/shaikhshoaib02/",
+  github: "https://github.com/shaikhshoaib8879",
+  githubUsername: "shaikhshoaib8879",
   resumeUrl: "/resume.pdf",
   tagline:
     "I build scalable backend systems and craft seamless web experiences.",
@@ -80,7 +81,7 @@ export const projects = [
     client: "Finbox (Client Project)",
     description:
       "Built a production payments platform for a real-estate firm. Integrated Razorpay for secure transactions, automated recurring payment reminders via Sidekiq, and designed a dashboard for property managers to track payment status across tenants.",
-    impact: "Processed 500+ monthly transactions, eliminated manual follow-ups",
+    impact: "Processed monthly transactions, eliminated manual follow-ups",
     tech: ["Ruby on Rails", "Razorpay", "PostgreSQL", "Sidekiq", "REST APIs"],
     github: "#",
     live: "#",
@@ -90,19 +91,19 @@ export const projects = [
     type: "freelance",
     client: "E-commerce Client",
     description:
-      "Delivered an automated product intelligence tool for an e-commerce company. Built multi-threaded scraping pipelines to extract metadata from competitor catalogs, with SSO-authenticated access and scheduled CSV report delivery to stakeholders.",
-    impact: "Reduced manual data collection effort by 80%",
+      "Built a scalable Flask-based data extraction tool with a threaded architecture for automated product metadata scraping. Integrated secure SSO authentication and real-time CSV report generation to streamline competitor analysis workflows.",
+    impact: "Reduced manual data processing effort by over 80%",
     tech: ["Python", "Flask", "Threading", "BeautifulSoup", "SSO Auth"],
-    github: "#",
+    github: "https://github.com/shaikhshoaib8879/scrapper-application",
     live: "#",
   },
   {
     title: "E-Commerce Platform",
     type: "personal",
     description:
-      "Full-featured e-commerce platform optimized for production scalability with Stripe payments and modern UI.",
+      "Full-featured e-commerce platform optimized for production scalability with payments and modern UI.",
     tech: ["Ruby on Rails", "PostgreSQL", "Stripe", "Tailwind CSS"],
-    github: "#",
+    github: "https://github.com/shaikhshoaib8879/online-book-store",
     live: "#",
   },
   {
@@ -111,7 +112,16 @@ export const projects = [
     description:
       "Personal portfolio built with React and Tailwind CSS featuring smooth animations, clean routing, and responsive design.",
     tech: ["React", "Tailwind CSS", "Framer Motion", "Vite"],
-    github: "#",
+    github: "https://github.com/shaikhshoaib8879/portfolio-website",
+    live: "#",
+  },
+  {
+    title: "Real Estate Website",
+    type: "personal",
+    description:
+      "A full-stack real estate listing platform built with Django, featuring property search, listings management, and a responsive UI for browsing and inquiring about properties.",
+    tech: ["Python", "Django", "PostgreSQL", "CSS", "HTML"],
+    github: "https://github.com/shaikhshoaib8879/real_estate_website",
     live: "#",
   },
   {
@@ -139,6 +149,10 @@ export const achievements = [
     text: "Migrated Solr to Unbxd, boosting engagement and marketing ROI",
   },
   {
+    icon: "business",
+    text: "Increased client acquisition and retention via delivery of enterprise-grade features in Rails and React",
+  },
+  {
     icon: "education",
     text: "Scored 100/100 in Mathematics (M3) in engineering",
   },
@@ -146,18 +160,30 @@ export const achievements = [
     icon: "trophy",
     text: "Winner of university-level quiz, debate, and technical competitions",
   },
+  {
+    icon: "community",
+    text: "Volunteered as a community educator, teaching basic coding skills to 12th-grade students for free",
+  },
 ];
 
 export const education = [
   {
-    degree: "B.E.",
-    institution: "Mumbai University",
+    degree: "Bachelor of Engineering",
+    institution: "University of Mumbai",
     period: "2019 – 2022",
+    grade: "9.04 CGPA",
   },
   {
     degree: "Diploma in Engineering",
-    institution: "MSBTE",
+    institution: "Maharashtra State Board of Technical Education (MSBTE)",
     period: "2016 – 2019",
+    grade: "85.94%",
+  },
+  {
+    degree: "SSC",
+    institution: "Maharashtra State Board of Secondary and Higher Secondary Education",
+    period: "2015 – 2016",
+    grade: "88.20%",
   },
 ];
 
@@ -176,6 +202,16 @@ export const certifications = [
     title: "Namaste DSA",
     year: "2025",
     instructor: "Akshay Saini",
+  },
+  {
+    title: "Python Django – Dev to Deployment",
+    year: "2022",
+    instructor: "Udemy Course",
+  },
+  {
+    title: "Containerization with Docker",
+    year: "2023",
+    instructor: "Udemy Course",
   },
 ];
 
