@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
-import { achievements } from '../data/portfolioData'
+import { achievements, getYearsOfExperience } from '../data/portfolioData'
 import {
   HiLightningBolt,
   HiCloud,
@@ -91,7 +91,7 @@ export default function Achievements() {
           transition={{ duration: 0.6 }}
           className="glass rounded-2xl p-8 mb-16 grid grid-cols-2 md:grid-cols-4 gap-8"
         >
-          <AnimatedStat value={3} suffix="+" label="Years Experience" />
+          <AnimatedStat value={getYearsOfExperience()} suffix="+" label="Years Experience" />
           <AnimatedStat value={50} suffix="+" label="Enterprise Clients" />
           <AnimatedStat value={25} suffix="%" label="AWS Cost Reduction" />
           <AnimatedStat value={100} suffix="/100" label="Math (M3) Score" />

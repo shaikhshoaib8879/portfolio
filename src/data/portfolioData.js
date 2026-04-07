@@ -11,8 +11,23 @@ export const personalInfo = {
     "I build scalable backend systems and craft seamless web experiences.",
 };
 
-export const summary =
-  "Backend-focused Software Engineer with 3+ years of experience designing and scaling high-performance web applications. Skilled in Ruby on Rails, React, and Python. Expertise in RESTful APIs, microservices, CI/CD pipelines, event-driven systems, and AWS infrastructure.";
+export const careerStartDate = new Date("2022-06-06");
+
+export const getYearsOfExperience = () => {
+  const now = new Date();
+  let years = now.getFullYear() - careerStartDate.getFullYear();
+  if (
+    now.getMonth() < careerStartDate.getMonth() ||
+    (now.getMonth() === careerStartDate.getMonth() &&
+      now.getDate() < careerStartDate.getDate())
+  ) {
+    years--;
+  }
+  return years;
+};
+
+export const getSummary = () =>
+  `Backend-focused Software Engineer with ${getYearsOfExperience()}+ years of experience designing and scaling high-performance web applications. Skilled in Ruby on Rails, React, and Python. Expertise in RESTful APIs, microservices, CI/CD pipelines, event-driven systems, and AWS infrastructure.`;
 
 export const skills = {
   Backend: ["Ruby", "Python", "Go", "Ruby on Rails", "Flask", "Django"],

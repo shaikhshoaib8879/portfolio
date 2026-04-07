@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { summary, skills } from '../data/portfolioData'
+import { getSummary, skills } from '../data/portfolioData'
 
 const categoryConfig = {
   Backend: {
@@ -102,7 +102,7 @@ export default function About() {
         >
           <div className="absolute top-0 right-0 w-64 h-64 bg-accent/5 rounded-full blur-[80px]" />
           <p className="text-slate-400 text-lg leading-relaxed relative z-10">
-            {summary}
+            {getSummary()}
           </p>
         </motion.div>
 

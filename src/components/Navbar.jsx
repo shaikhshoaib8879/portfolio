@@ -37,8 +37,11 @@ export default function Navbar() {
 
   const handleNav = (e, section) => {
     e.preventDefault()
-    scrollToSection(section)
     setIsOpen(false)
+    // Delay scroll until menu close animation completes so layout shift doesn't cancel scroll
+    setTimeout(() => {
+      scrollToSection(section)
+    }, 150)
   }
 
   const handleLogoClick = (e) => {
@@ -115,25 +118,25 @@ export default function Navbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden glass overflow-hidden"
+            className="md:hidden overflow-hidden bg-navy-950 border-t border-slate-800"
           >
-            <div className="px-4 py-3 space-y-1">
+            <div className="px-4 py-3 space-y-1 relative z-50">
               {navLinks.map((link, idx) => (
-                <motion.a
+                <motion.button
                   key={link.section}
-                  href={`/${link.section}`}
+                  type="button"
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: idx * 0.05 }}
                   onClick={(e) => handleNav(e, link.section)}
-                  className={`block py-2.5 px-3 text-sm font-medium rounded-lg transition-all ${
+                  className={`block w-full text-left py-3 px-4 text-base font-medium rounded-lg transition-all ${
                     activeSection === link.section
                       ? 'gradient-text bg-white/5'
-                      : 'text-slate-400 hover:text-white hover:bg-white/5'
+                      : 'text-slate-400 hover:text-white hover:bg-white/5 active:bg-white/10'
                   }`}
                 >
                   {link.label}
-                </motion.a>
+                </motion.button>
               ))}
             </div>
           </motion.div>

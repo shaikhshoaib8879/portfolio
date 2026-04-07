@@ -9,7 +9,7 @@ import {
   personalInfo,
   projects,
   skills,
-  summary,
+  getSummary,
 } from '../data/portfolioData'
 
 const suggestionChips = [
@@ -32,7 +32,7 @@ const buildKnowledgeBase = () => {
 
   knowledge.push({
     id: 'summary',
-    content: `${personalInfo.name} is a ${personalInfo.role}. ${summary}`,
+    content: `${personalInfo.name} is a ${personalInfo.role}. ${getSummary()}`,
     keywords: ['profile', 'summary', 'about', 'introduction', 'background'],
   })
 
@@ -128,7 +128,7 @@ const buildProfileContext = () => {
     `Candidate Name: ${personalInfo.name}`,
     `Role: ${personalInfo.role}`,
     `Tagline: ${personalInfo.tagline}`,
-    `Summary: ${summary}`,
+    `Summary: ${getSummary()}`,
     '',
     'Skills:',
     allSkills,
@@ -292,8 +292,8 @@ export default function RecruiterChatbot() {
   return (
     <div className="fixed bottom-5 right-5 z-50">
       {isOpen && (
-        <div className="w-[min(92vw,24rem)] h-[32rem] glass rounded-2xl border border-slate-700 shadow-2xl shadow-black/40 flex flex-col overflow-hidden mb-3">
-          <div className="px-4 py-3 border-b border-slate-700 bg-navy-900/80 flex items-center justify-between">
+        <div className="w-[min(92vw,24rem)] h-[min(80vh,32rem)] rounded-2xl border border-accent/30 shadow-2xl shadow-black/60 flex flex-col overflow-hidden mb-3 bg-navy-950">
+          <div className="px-4 py-3 border-b border-accent/20 bg-gradient-to-r from-navy-900 to-navy-800 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <FaRobot className="text-accent" />
               <div>
@@ -311,7 +311,7 @@ export default function RecruiterChatbot() {
             </button>
           </div>
 
-          <div ref={bodyRef} className="flex-1 px-3 py-3 overflow-y-auto space-y-2">
+          <div ref={bodyRef} className="flex-1 px-3 py-3 overflow-y-auto space-y-2 bg-navy-950">
             {messages.map((message, index) => (
               <div
                 key={`${message.sender}-${index}`}
@@ -331,7 +331,7 @@ export default function RecruiterChatbot() {
             )}
           </div>
 
-          <div className="px-3 pt-2 pb-3 border-t border-slate-700">
+          <div className="px-3 pt-2 pb-3 border-t border-accent/20 bg-navy-900">
             <div className="flex gap-2 flex-wrap mb-2">
               {suggestionChips.slice(0, 3).map((chip) => (
                 <button
