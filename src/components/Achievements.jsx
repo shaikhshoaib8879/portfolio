@@ -9,6 +9,7 @@ import {
   HiStar,
   HiBriefcase,
   HiHeart,
+  HiDatabase,
 } from 'react-icons/hi'
 import { SectionHeading } from './About'
 
@@ -20,6 +21,7 @@ const iconMap = {
   education: HiAcademicCap,
   trophy: HiStar,
   community: HiHeart,
+  database: HiDatabase,
 }
 
 const iconGradients = {
@@ -30,6 +32,7 @@ const iconGradients = {
   education: 'from-purple-500 to-pink-500',
   community: 'from-rose-500 to-pink-500',
   trophy: 'from-yellow-500 to-amber-500',
+  database: 'from-teal-500 to-emerald-500',
 }
 
 // Animated counter for stats
@@ -92,9 +95,9 @@ export default function Achievements() {
           className="glass rounded-2xl p-8 mb-16 grid grid-cols-2 md:grid-cols-4 gap-8"
         >
           <AnimatedStat value={getYearsOfExperience()} suffix="+" label="Years Experience" />
-          <AnimatedStat value={50} suffix="+" label="Enterprise Clients" />
+          <AnimatedStat value={77} suffix="x" label="Faster Response Time" />
+          <AnimatedStat value={18} suffix="M" label="Records Backfilled" />
           <AnimatedStat value={25} suffix="%" label="AWS Cost Reduction" />
-          <AnimatedStat value={100} suffix="/100" label="Math (M3) Score" />
         </motion.div>
 
         {/* Achievement items */}

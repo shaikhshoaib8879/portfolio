@@ -37,6 +37,7 @@ function useTypingEffect(strings, typeSpeed = 80, deleteSpeed = 40, pauseTime = 
 export default function Hero() {
   const typedText = useTypingEffect([
     'Backend Engineer',
+    'AI Engineer',
     'API Architect',
     'Full Stack Developer',
     'System Designer',

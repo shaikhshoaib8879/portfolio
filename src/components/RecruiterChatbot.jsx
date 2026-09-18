@@ -20,6 +20,8 @@ const suggestionChips = [
   'How can I contact him for an interview?',
 ]
 
+const CHAT_REQUEST_TIMEOUT_MS = 20000
+
 const tokenize = (value) =>
   value
     .toLowerCase()
@@ -216,6 +218,9 @@ export default function RecruiterChatbot() {
     setInputValue('')
     setIsLoading(true)
 
+    const controller = new AbortController()
+    const timeoutTimer = setTimeout(() => controller.abort(), CHAT_REQUEST_TIMEOUT_MS)
+
     try {
       let replyText = ''
       const apiResponse = await fetch('/api/chat', {
@@ -226,14 +231,22 @@ export default function RecruiterChatbot() {
           profileContext,
           conversation: recentConversation,
         }),
+        signal: controller.signal,
       })
 
       if (apiResponse.ok) {
         const data = await apiResponse.json()
         replyText = data?.reply?.trim()
       } else {
-        const responseText = await apiResponse.text()
-        throw new Error(`Server AI request failed (${apiResponse.status}): ${responseText}`)
+        let payload = null
+        try {
+          payload = await apiResponse.json()
+        } catch {
+          payload = null
+        }
+        const error = new Error(payload?.error || `Server AI request failed (${apiResponse.status})`)
+        error.reason = payload?.reason || null
+        throw error
       }
 
       if (!replyText) {
@@ -242,43 +255,31 @@ export default function RecruiterChatbot() {
 
       setMessages((prev) => [...prev, { sender: 'bot', text: replyText }])
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message.toLowerCase() : ''
-      const isQuotaError =
-        errorMessage.includes('429') ||
-        errorMessage.includes('quota') ||
-        errorMessage.includes('rate limit')
-      const isModelError =
-        errorMessage.includes('404') ||
-        errorMessage.includes('not found') ||
-        errorMessage.includes('model')
-      const isMissingKeyError =
-        errorMessage.includes('missing gemini_api_key') ||
-        errorMessage.includes('server ai request failed (500)')
+      const reason = error?.name === 'AbortError' ? 'timeout' : error?.reason || null
+      const fallbackReplyPrefix =
+        reason === 'quota'
+          ? 'AI is temporarily rate-limited or out of free quota, so I switched to profile-based mode.'
+          : reason === 'invalid_api_key'
+          ? 'The AI service’s API key is invalid or expired, so I switched to profile-based mode.'
+          : reason === 'model_not_found'
+          ? 'AI model configuration looks invalid, so I switched to profile-based mode.'
+          : reason === 'missing_key'
+          ? 'AI is not configured on the server yet, so I switched to profile-based mode.'
+          : reason === 'timeout'
+          ? 'AI took too long to respond, so I switched to profile-based mode.'
+          : null
 
       setMessages((prev) => [
         ...prev,
         {
           sender: 'bot',
-          text: isQuotaError
-            ? `AI is temporarily rate-limited or out of free quota, so I switched to profile-based mode.\n\n${getBotResponse(
-                trimmedQuestion,
-                knowledgeBase
-              )}`
-            : isModelError
-            ? `AI model configuration looks invalid, so I switched to profile-based mode.\n\n${getBotResponse(
-                trimmedQuestion,
-                knowledgeBase
-              )}`
-            : isMissingKeyError
-            ? `AI is not configured on the server yet, so I switched to profile-based mode.\n\n${getBotResponse(
-                trimmedQuestion,
-                knowledgeBase
-              )}`
+          text: fallbackReplyPrefix
+            ? `${fallbackReplyPrefix}\n\n${getBotResponse(trimmedQuestion, knowledgeBase)}`
             : getBotResponse(trimmedQuestion, knowledgeBase),
         },
       ])
     } finally {
+      clearTimeout(timeoutTimer)
       setIsLoading(false)
     }
   }

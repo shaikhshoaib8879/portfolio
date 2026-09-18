@@ -16,50 +16,103 @@ const sendJson = (res, status, payload) => {
   res.end(JSON.stringify(payload))
 }
 
+const GEMINI_TIMEOUT_MS = 15000
+const MAX_DISCOVERED_MODEL_ATTEMPTS = 4
+
+const fetchWithTimeout = async (url, options, timeoutMs = GEMINI_TIMEOUT_MS) => {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    return await fetch(url, { ...options, signal: controller.signal })
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+const classifyFailureReason = (status, details) => {
+  if (status === 429) return 'quota'
+  if (status === 400 && /api key not valid|api_key_invalid/i.test(details || '')) {
+    return 'invalid_api_key'
+  }
+  if (status === 404) return 'model_not_found'
+  return 'provider_error'
+}
+
 const requestGemini = async ({ apiKey, model, prompt }) => {
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      }),
+  try {
+    const response = await fetchWithTimeout(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        }),
+      }
+    )
+
+    if (!response.ok) {
+      const errorText = await response.text()
+      return {
+        ok: false,
+        status: response.status,
+        details: errorText,
+        reason: classifyFailureReason(response.status, errorText),
+      }
     }
-  )
 
-  if (!response.ok) {
-    const errorText = await response.text()
-    return { ok: false, status: response.status, details: errorText }
+    const data = await response.json()
+    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim()
+    if (!reply) {
+      return {
+        ok: false,
+        status: 502,
+        details: 'AI provider returned empty output.',
+        reason: 'provider_error',
+      }
+    }
+    return { ok: true, reply }
+  } catch (error) {
+    if (error?.name === 'AbortError') {
+      return {
+        ok: false,
+        status: 504,
+        details: `Timed out after ${GEMINI_TIMEOUT_MS}ms`,
+        reason: 'timeout',
+      }
+    }
+    return {
+      ok: false,
+      status: 502,
+      details: error instanceof Error ? error.message : 'Unknown fetch error',
+      reason: 'provider_error',
+    }
   }
-
-  const data = await response.json()
-  const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim()
-  if (!reply) {
-    return { ok: false, status: 502, details: 'AI provider returned empty output.' }
-  }
-  return { ok: true, reply }
 }
 
 const listGenerateContentModels = async (apiKey) => {
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`
-  )
-  if (!response.ok) return []
-
-  const data = await response.json()
-  return (data.models || [])
-    .filter((model) =>
-      (model.supportedGenerationMethods || []).includes('generateContent')
+  try {
+    const response = await fetchWithTimeout(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`
     )
-    .map((model) => (model.name || '').replace('models/', ''))
-    .filter(Boolean)
+    if (!response.ok) return []
+
+    const data = await response.json()
+    return (data.models || [])
+      .filter((model) =>
+        (model.supportedGenerationMethods || []).includes('generateContent')
+      )
+      .map((model) => (model.name || '').replace('models/', ''))
+      .filter(Boolean)
+  } catch {
+    return []
+  }
 }
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  const defaultModel = env.GEMINI_MODEL || 'gemini-1.5-flash'
-  const modelFallbacks = ['gemini-1.5-flash', 'gemini-1.5-flash-latest']
+  const defaultModel = env.GEMINI_MODEL || 'gemini-2.5-flash'
+  const modelFallbacks = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-flash-latest']
 
   return {
     plugins: [
@@ -75,7 +128,10 @@ export default defineConfig(({ mode }) => {
 
             const apiKey = env.GEMINI_API_KEY
             if (!apiKey) {
-              return sendJson(res, 500, { error: 'Missing GEMINI_API_KEY on server.' })
+              return sendJson(res, 500, {
+                error: 'Missing GEMINI_API_KEY on server.',
+                reason: 'missing_key',
+              })
             }
 
             try {
@@ -106,22 +162,40 @@ ${question}`
                 ...modelFallbacks.filter((model) => model !== defaultModel),
               ]
 
-              let lastError = { status: 502, details: 'No response from AI provider.' }
+              let lastError = {
+                status: 502,
+                details: 'No response from AI provider.',
+                reason: 'provider_error',
+              }
               for (const model of candidates) {
                 const result = await requestGemini({ apiKey, model, prompt })
                 if (result.ok) return sendJson(res, 200, { reply: result.reply })
 
-                lastError = { status: result.status, details: result.details, model }
-                if (result.status !== 404) break
+                lastError = {
+                  status: result.status,
+                  details: result.details,
+                  reason: result.reason,
+                  model,
+                }
+                // Only keep trying fallback models for "model not found" — any
+                // other failure (quota, bad key, timeout) is the same for every model.
+                if (result.reason !== 'model_not_found') break
               }
 
-              if (lastError.status === 404) {
-                const availableModels = await listGenerateContentModels(apiKey)
+              if (lastError.reason === 'model_not_found') {
+                const availableModels = (await listGenerateContentModels(apiKey))
+                  .filter((model) => !candidates.includes(model))
+                  .slice(0, MAX_DISCOVERED_MODEL_ATTEMPTS)
+
                 for (const model of availableModels) {
-                  if (candidates.includes(model)) continue
                   const result = await requestGemini({ apiKey, model, prompt })
                   if (result.ok) return sendJson(res, 200, { reply: result.reply })
-                  lastError = { status: result.status, details: result.details, model }
+                  lastError = {
+                    status: result.status,
+                    details: result.details,
+                    reason: result.reason,
+                    model,
+                  }
                 }
                 candidates = [...candidates, ...availableModels]
               }
@@ -132,11 +206,13 @@ ${question}`
                 providerStatus: lastError.status,
                 model: lastError.model,
                 attemptedModels: candidates,
+                reason: lastError.reason,
               })
             } catch (error) {
               return sendJson(res, 500, {
                 error: 'Unexpected server error.',
                 details: error instanceof Error ? error.message : 'Unknown error',
+                reason: 'server_error',
               })
             }
           })
